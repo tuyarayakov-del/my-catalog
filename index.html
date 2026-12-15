@@ -1,0 +1,42 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f8f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Мой каталог</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;padding:calc(26px + env(safe-area-inset-top)) 18px 125px;background:#f6f8f7;color:#182f2c;font:16px/1.45 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,7vw,34px);letter-spacing:-1.3px}h2{font-size:22px;letter-spacing:-.6px}p,small{color:#60746f}small,label{font-size:14px}
+button,input,.pick{font:inherit;color:inherit;border:none;border-radius:16px;background:white;padding:13px;min-height:48px}button,.pick{cursor:pointer;font-weight:600;touch-action:manipulation;text-align:center}button:active{opacity:.7}svg{vertical-align:middle}button.icon{padding:10px;width:48px;box-shadow:0 2px 8px #18352e0a}
+input{display:block;width:100%;margin-top:5px;border:1px solid #dfe7e4;font-size:16px}input:focus{outline:2px solid #16927e}#search{padding-left:46px;margin:21px 0;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' stroke='%23738480' stroke-width='2' fill='none'%3E%3Ccircle cx='9' cy='9' r='7'/%3E%3Cpath d='M14 14L21 21'/%3E%3C/svg%3E") no-repeat 14px center}
+.primary,#add{background:#007963;color:white}#add{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:max(22px,calc(50% - 400px));border-radius:50%;width:64px;height:64px;box-shadow:0 7px 20px #00675340}
+#empty{text-align:center;margin:10vh auto 0}#empty p{margin:8px auto 23px;max-width:260px}#empty button{padding-inline:24px}
+#grid,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}@media(min-width:650px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+article{border-radius:21px;background:white;overflow:hidden;box-shadow:0 3px 14px #153d3309}article button{width:100%;padding:0;display:block;text-align:left}img{object-fit:cover;display:block;width:100%}.cover{aspect-ratio:1;background:#e4f1ec;text-align:center;color:#478c7e;font-size:40px;display:grid;place-items:center}.info{padding:13px;overflow-wrap:anywhere}.info small{display:block;font-weight:400;margin:4px 0}strong{font-size:21px;color:#00725e}
+dialog{background:#f6f8f7;color:inherit;border:none;border-radius:25px;padding:20px;width:min(94%,460px);max-height:92dvh}dialog::backdrop{background:#102e2866}dialog[open],form{display:grid;gap:15px}dialog header button{background:#e8eeeb;font-size:22px;padding:6px;min-width:46px;border-radius:50%}dialog img{max-height:34vh;object-fit:contain}.pick,.summary{background:#dff2eb;color:#086553;border-radius:16px;padding:14px}.summary strong{font-size:25px}.danger{color:#b33434;background:transparent}#viewer{width:100%;max-width:100%;background:#10201f;padding:0;overflow:auto}#viewer img{max-height:none;cursor:zoom-in}#viewer button{position:sticky;left:8px;top:8px;width:48px;font-size:20px}footer{text-align:center;margin-top:35px;font-size:13px;color:#60746f}
+</style>
+<header><div><h1>Мой каталог</h1><p id="count"></p></div><button class="icon" id="backup" aria-label="Резервная копия"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/></svg></button></header>
+<input type="search" id="search" placeholder="Поиск по названию" aria-label="Поиск по названию">
+<main id="grid"></main>
+<section id="empty" hidden>
+<svg width="184" height="158" viewBox="0 0 184 158" aria-hidden="true">
+<circle cx="92" cy="79" r="72" fill="#def1e9"/><ellipse cx="93" cy="134" rx="60" ry="6" fill="#beded3"/>
+<g transform="rotate(-9 92 90)"><path d="M50 48h79l10 80H40Z" fill="#00816c"/><path d="M50 48h16l-3 80H40Z" fill="#005e50"/><path d="M76 59V42a19 19 0 0 1 38 0v17" fill="none" stroke="#154c43" stroke-width="6" stroke-linecap="round"/><path d="M82 94h26M95 81v26" stroke="white" stroke-width="6" stroke-linecap="round"/></g>
+<g transform="rotate(29 134 94)"><path d="M114 82l20-19 20 19v41h-40Z" fill="#ffc272"/><circle cx="134" cy="79" r="4" fill="white"/><path d="M125 97h18m-18 9h12" stroke="#a96420" stroke-width="3" stroke-linecap="round"/></g>
+<path fill="#28a78d" d="M27 33l3 9 9 3-9 3-3 9-3-9-9-3 9-3zm119-17 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></svg>
+<h2 id="heading">Здесь будут ваши товары</h2><p id="hint">Добавьте первый товар, чтобы рассчитать его себестоимость</p><button class="primary" id="first">＋ Добавить товар</button></section>
+<button id="add" aria-label="Добавить товар"><svg width="32" height="32"><path d="M3 16h26M16 3v26" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></button>
+<footer><button id="copies">Резервная копия</button><p id="status"></p></footer>
+<dialog id="editor"><header><h2 id="title"></h2><button aria-label="Закрыть">×</button></header>
+<form id="product"><img id="preview" alt="Фото" style="display:none"><label class="pick" id="choose" for="photo">＋ Добавить фото</label><input hidden style="display:none" type="file" id="photo" accept="image/*">
+<label>Название товара<input id="name" required maxlength="160" placeholder="Например, сумка"></label>
+<div class="pair"><label>Цена, ¥<input id="yuan" required inputmode="decimal" placeholder="100"></label><label>Курс, ₽ за ¥<input id="rate" required inputmode="decimal" placeholder="12,50"></label></div>
+<div class="row">Цена в рублях<b id="rub"></b></div>
+<label>Доставка, ₽<input id="shipping" inputmode="decimal" placeholder="0"></label>
+<div class="summary">Итоговая себестоимость<br><strong id="total"></strong></div>
+<button class="primary" id="save">Сохранить</button></form>
+<button class="danger" id="remove"></button></dialog>
+<dialog id="menu"><header><h2>Резервная копия</h2><button>×</button></header><p>Товары и фото хранятся на этом устройстве. Сохраняйте копию перед очисткой данных или сменой телефона.</p>
+<button class="primary" id="export">Сохранить копию</button><a id="download" hidden>Скачать файл копии</a><small>На iPhone выберите «Сохранить в Файлы». Файл содержит все ваши фото и цены. Храните его в безопасном месте.</small>
+<label class="pick" for="restore">Восстановить из файла</label><input id="restore" type="file" style="display:none" accept=".json,application/json"></dialog>
+<dialog id="viewer"><button>×</button><img id="large" alt="Нажмите для увеличения"></dialog>
+<script src="app.js"></script></html>
