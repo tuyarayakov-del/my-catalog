@@ -31,7 +31,9 @@ dialog{background:#f6f8f7;color:inherit;border:none;border-radius:25px;padding:2
 <label>Название товара<input id="name" required maxlength="160" placeholder="Например, сумка"></label>
 <div class="pair"><label>Цена, ¥<input id="yuan" required inputmode="decimal" placeholder="100"></label><label>Курс, ₽ за ¥<input id="rate" required inputmode="decimal" placeholder="12,50"></label></div>
 <div class="row">Цена в рублях<b id="rub"></b></div>
-<label>Доставка, ₽<input id="shipping" inputmode="decimal" placeholder="0"></label>
+<div class="pair"><label>Вес, кг<input id="weight" inputmode="decimal" placeholder="1,5"></label><label>Тариф, ₽/кг<input id="tariff" inputmode="decimal" placeholder="200"></label></div>
+<div class="row">Доставка<b id="delivery"></b></div>
+<label id="legacy" hidden>Прежняя доставка, ₽ (без веса)<input id="shipping" inputmode="decimal" placeholder="0"></label>
 <div class="summary">Итоговая себестоимость<br><strong id="total"></strong></div>
 <button class="primary" id="save">Сохранить</button></form>
 <button class="danger" id="remove"></button></dialog>

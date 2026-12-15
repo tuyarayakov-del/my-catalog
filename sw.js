@@ -1,4 +1,4 @@
-const version='my-catalog-v1'
+const version='my-catalog-v2'
 self.oninstall=e=>e.waitUntil(caches.open(version).then(c=>c.addAll(['./','index.html','app.js','icon.png','small.png','manifest.webmanifest'])).then(()=>self.skipWaiting()))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
 self.onfetch=e=>{

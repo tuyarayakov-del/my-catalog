@@ -1,12 +1,14 @@
 'use strict'
 const $=id=>document.getElementById(id)
 let db,items=[],draft,active,pic,busy=false
-const fields=['name','yuan','rate','shipping']
-const valid=(s,key)=>typeof s==='string' && (key==='name'?s.length<=160&&!!s.trim():key==='shipping'&&!s||/^\d{1,9}([.,]\d{1,6})?$/.test(s)&&(key!=='rate'||num(s)>0))
+const fields=['name','yuan','rate','shipping','weight','tariff']
+const valid=(s,key)=>typeof s==='string' && (key==='name'?s.length<=160&&!!s.trim():['shipping','weight','tariff'].includes(key)&&!s||/^\d{1,9}([.,]\d{1,6})?$/.test(s)&&(key!=='rate'||num(s)>0))
 const num=s=>Number(s.replace(',','.'))
 const money=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:2})+' ₽'
 const price=p=>num(p.yuan)*num(p.rate)
-const total=p=>money(price(p)+num(p.shipping))
+const delivery=p=>p.weight||p.tariff?num(p.weight)*num(p.tariff):num(p.shipping)
+const complete=p=>(!p.weight&&!p.tariff)||(num(p.weight)>0&&!!p.tariff)
+const total=p=>money(price(p)+delivery(p))
 function write(fn){
  return new Promise((resolve,reject)=>{
  const tx=db.transaction('products','readwrite')
@@ -63,7 +65,7 @@ function render(){
  photo.onclick=()=>p.pic?zoom(p.pic):edit(p.id)
  info.onclick=()=>edit(p.id)
  info.children[0].textContent=p.name
- info.children[1].textContent=p.yuan+' ¥ · курс '+p.rate
+ info.children[1].textContent=p.yuan+' ¥ · курс '+p.rate+(p.weight?' · '+p.weight+' кг':'')+' · доставка '+money(delivery(p))
  info.children[2].textContent=total(p)
  $('grid').append(a)
  }
@@ -77,7 +79,15 @@ function calculate(){
  for(const k of fields)$(k).setCustomValidity(valid(p[k],k)?'':k==='name'?'Укажите название':k==='rate'?'Укажите курс больше нуля':'Введите число от 0, до 6 знаков после запятой')
  const ok=valid(p.yuan,'yuan')&&valid(p.rate,'rate')
  $('rub').textContent=ok?money(price(p)):'—'
- $('total').textContent=ok&&valid(p.shipping,'shipping')?total(p):'—'
+ const weighted=!!(p.weight||p.tariff)
+ $('legacy').hidden=weighted||!p.shipping
+ if(weighted&&!complete(p)){
+  if(!(num(p.weight)>0))$('weight').setCustomValidity('Введите вес больше нуля')
+  if(!p.tariff)$('tariff').setCustomValidity('Введите тариф или 0 для бесплатной доставки')
+ }
+ const ready=complete(p)&&['weight','tariff','shipping'].every(k=>valid(p[k],k))
+ $('delivery').textContent=ready?money(delivery(p)):'—'
+ $('total').textContent=ok&&ready?total(p):'—'
 }
 function edit(id=null){
  if(!db||busy)return
@@ -130,7 +140,7 @@ async function commit(p){
  draft=null;$('editor').close();$('search').value='';load()
  }catch{error()}
 }
-$('product').onsubmit=e=>{e.preventDefault();if(!busy)commit({...values(),id:active||Date.now(),pic})}
+$('product').onsubmit=e=>{e.preventDefault();if(!busy)commit({...values(),shipping:$('weight').value.trim()?'':$('shipping').value.trim(),id:active||Date.now(),pic})}
 $('remove').onclick=()=>{if(confirm(active?'Удалить товар и его фото?':'Удалить черновик?'))commit(null)}
 $('copies').onclick=$('backup').onclick=()=>{
  if(!db||busy)return
@@ -155,6 +165,8 @@ $('restore').onchange=async e=>{
  const data=JSON.parse(await f.text())
  const ids=new Set()
  function check(p,isDraft){
+ if(p.weight===undefined&&p.tariff===undefined){p.weight='';p.tariff=''}
+ if(!isDraft&&!complete(p))throw Error()
  if(typeof p.pic!=='string'||p.pic&&(!p.pic.startsWith('data:image/jpeg;base64,')||/[^A-Za-z0-9+/=]/.test(p.pic.slice(23))))throw Error()
  if(!fields.every(k=>typeof p[k]==='string'&&(isDraft||valid(p[k],k))))throw Error()
  }
